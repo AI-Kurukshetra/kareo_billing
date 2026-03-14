@@ -1,20 +1,28 @@
 import { redirect } from "next/navigation";
 import { StaffShell } from "@/components/staff-shell";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserAccess } from "@/lib/auth-access";
 
 export default async function StaffLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const access = await getCurrentUserAccess({ bootstrapStaff: true });
 
-  if (!user) {
+  if (!access) {
     redirect("/login");
   }
 
-  return <StaffShell userEmail={user.email}>{children}</StaffShell>;
+  if (!access.hasStaffAccess) {
+    redirect(access.hasPortalAccess ? "/portal" : "/login");
+  }
+
+  return (
+    <StaffShell
+      userEmail={access.user.email ?? undefined}
+      roleLabel={access.role.replaceAll("_", " ")}
+    >
+      {children}
+    </StaffShell>
+  );
 }

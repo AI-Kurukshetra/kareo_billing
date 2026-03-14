@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export function SignOutButton() {
+  return <BaseSignOutButton redirectTo="/login" />;
+}
+
+export function BaseSignOutButton({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -17,7 +21,7 @@ export function SignOutButton() {
         startTransition(async () => {
           const supabase = createClient();
           await supabase.auth.signOut();
-          router.push("/login");
+          router.push(redirectTo);
           router.refresh();
         });
       }}

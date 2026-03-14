@@ -12,7 +12,7 @@ export function SectionNav({ sections }: SectionNavProps) {
   const pathname = usePathname();
 
   return (
-    <nav className="space-y-1">
+    <nav className="space-y-1.5">
       {sections.map((section) => {
         const active = pathname === section.href;
 
@@ -20,10 +20,10 @@ export function SectionNav({ sections }: SectionNavProps) {
           <Link
             key={section.href}
             href={section.href}
-            className={`block rounded-2xl px-4 py-3 transition ${
+            className={`block rounded-[1.25rem] border px-4 py-3 transition ${
               active
-                ? "bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20"
-                : "text-slate-300 hover:bg-white/6 hover:text-white"
+                ? "border-cyan-300/60 bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/20"
+                : "border-transparent text-slate-300 hover:border-white/10 hover:bg-white/6 hover:text-white"
             }`}
           >
             <div className="text-sm font-semibold">{section.label}</div>

@@ -5,19 +5,45 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthMode = "sign-in" | "sign-up";
+type AppRole = "practice_admin" | "billing_manager" | "staff" | "patient";
 
-export function AuthForm() {
+type AuthFormProps = {
+  audience: "staff" | "patient";
+  signInRedirectPath: string;
+};
+
+function resolveRedirectPath(
+  audience: "staff" | "patient",
+  role: string | null | undefined,
+) {
+  if (audience === "patient") {
+    return role === "patient" ? "/portal" : "/dashboard";
+  }
+
+  return role === "patient" ? "/portal" : "/dashboard";
+}
+
+export function AuthForm({ audience, signInRedirectPath }: AuthFormProps) {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [selectedRole, setSelectedRole] = useState<AppRole>(
+    audience === "patient" ? "patient" : "billing_manager",
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const heading =
-    mode === "sign-in" ? "Sign in to SmartRCM" : "Create your SmartRCM account";
+    mode === "sign-in"
+      ? audience === "patient"
+        ? "Sign in to the patient portal"
+        : "Sign in to SmartRCM"
+      : audience === "patient"
+        ? "Create your patient portal account"
+        : "Create your staff account";
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +58,7 @@ export function AuthForm() {
       }
 
       if (mode === "sign-in") {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: trimmedEmail,
           password,
         });
@@ -42,7 +68,8 @@ export function AuthForm() {
           return;
         }
 
-        router.push("/dashboard");
+        const role = data.user?.user_metadata?.app_role;
+        router.push(resolveRedirectPath(audience, typeof role === "string" ? role : null));
         router.refresh();
         return;
       }
@@ -53,6 +80,7 @@ export function AuthForm() {
         options: {
           data: {
             full_name: fullName.trim() || undefined,
+            app_role: audience === "patient" ? "patient" : selectedRole,
           },
         },
       });
@@ -63,13 +91,17 @@ export function AuthForm() {
       }
 
       if (data.session) {
-        router.push("/dashboard");
+        router.push(
+          audience === "patient"
+            ? "/portal"
+            : signInRedirectPath,
+        );
         router.refresh();
         return;
       }
 
       setMessage(
-        "Account created. If email confirmation is enabled in Supabase, confirm the email before signing in.",
+        "Account created. If email confirmation is enabled, confirm the email before signing in.",
       );
       setMode("sign-in");
     });
@@ -80,30 +112,49 @@ export function AuthForm() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700">
-            SmartRCM Pro
+            SmartRCM
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{heading}</h1>
         </div>
         <div className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-          Supabase
+          Secure access
         </div>
       </div>
 
       <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
         {mode === "sign-up" ? (
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">
-              Full name
-            </span>
-            <input
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none ring-0 transition focus:border-cyan-500"
-              type="text"
-              autoComplete="name"
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              placeholder="Billing manager"
-            />
-          </label>
+          <>
+            <label className="block">
+              <span className="mb-2 block text-sm font-medium text-slate-700">
+                Full name
+              </span>
+              <input
+                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none ring-0 transition focus:border-cyan-500"
+                type="text"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder={audience === "patient" ? "Patient name" : "Billing manager"}
+              />
+            </label>
+
+            {audience === "staff" ? (
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium text-slate-700">
+                  Staff role
+                </span>
+                <select
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none ring-0 transition focus:border-cyan-500"
+                  value={selectedRole}
+                  onChange={(event) => setSelectedRole(event.target.value as AppRole)}
+                >
+                  <option value="practice_admin">Practice admin</option>
+                  <option value="billing_manager">Billing manager</option>
+                  <option value="staff">Staff</option>
+                </select>
+              </label>
+            ) : null}
+          </>
         ) : null}
 
         <label className="block">
@@ -116,7 +167,11 @@ export function AuthForm() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="billing.manager@practice.com"
+            placeholder={
+              audience === "patient"
+                ? "patient@example.com"
+                : "billing.manager@practice.com"
+            }
           />
         </label>
 
@@ -154,7 +209,9 @@ export function AuthForm() {
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
         <span>
           {mode === "sign-in"
-            ? "Need an account for the hackathon?"
+            ? audience === "patient"
+              ? "Need a portal account?"
+              : "Need a staff account?"
             : "Already have an account?"}
         </span>
         <button
@@ -163,6 +220,7 @@ export function AuthForm() {
           onClick={() => {
             setMessage(null);
             setFullName("");
+            setSelectedRole(audience === "patient" ? "patient" : "billing_manager");
             setMode(mode === "sign-in" ? "sign-up" : "sign-in");
           }}
         >

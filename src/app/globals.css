@@ -9,16 +9,9 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans:
-    "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    "Avenir Next", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono:
     "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

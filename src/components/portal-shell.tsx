@@ -1,17 +1,18 @@
-import { SignOutButton } from "@/components/sign-out-button";
+import { BaseSignOutButton } from "@/components/sign-out-button";
 import { SectionNav } from "@/components/section-nav";
 import { portalSections } from "@/lib/app-shell";
 
 type PortalShellProps = {
   children: React.ReactNode;
+  patientName: string;
   userEmail: string | undefined;
 };
 
-export function PortalShell({ children, userEmail }: PortalShellProps) {
+export function PortalShell({ children, patientName, userEmail }: PortalShellProps) {
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,_#f8fbff,_#f6f7fb)] text-slate-950">
-      <div className="mx-auto flex min-h-screen max-w-[1400px] flex-col gap-6 p-4 lg:flex-row lg:p-6">
-        <aside className="w-full rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-950/5 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:w-[280px] lg:flex-none">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(224,242,254,0.9),_transparent_22%),linear-gradient(180deg,_#f8fbff,_#f2f6fb)] text-slate-950">
+      <div className="flex min-h-screen w-full flex-col lg:flex-row">
+        <aside className="w-full border-b border-slate-200/70 bg-white/90 p-5 shadow-[0_24px_70px_-38px_rgba(15,23,42,0.35)] backdrop-blur lg:sticky lg:top-0 lg:h-screen lg:w-[300px] lg:flex-none lg:overflow-y-auto lg:rounded-none lg:border-b-0 lg:border-r lg:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-700">
             SmartRCM Portal
           </p>
@@ -24,13 +25,14 @@ export function PortalShell({ children, userEmail }: PortalShellProps) {
             <SectionNav sections={portalSections} />
           </div>
 
-          <div className="mt-6 rounded-[1.5rem] bg-slate-50 p-5">
+          <div className="mt-6 rounded-[1.5rem] border border-slate-200 bg-slate-50/90 p-5">
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
               Account
             </p>
-            <p className="mt-2 text-sm font-medium text-slate-900">{userEmail ?? "Portal user"}</p>
+            <p className="mt-2 text-sm font-medium text-slate-900">{patientName}</p>
+            <p className="mt-1 text-xs text-slate-500">{userEmail ?? "Portal user"}</p>
             <div className="mt-4">
-              <SignOutButton />
+              <BaseSignOutButton redirectTo="/portal/login" />
             </div>
           </div>
         </aside>

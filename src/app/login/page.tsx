@@ -1,15 +1,12 @@
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserAccess } from "@/lib/auth-access";
 
 export default async function LoginPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const access = await getCurrentUserAccess({ bootstrapStaff: true });
 
-  if (user) {
-    redirect("/dashboard");
+  if (access) {
+    redirect(access.hasStaffAccess ? "/dashboard" : access.hasPortalAccess ? "/portal" : "/login");
   }
 
   return (
@@ -20,30 +17,29 @@ export default async function LoginPage() {
             Revenue Cycle Management
           </p>
           <h1 className="mt-6 max-w-2xl text-6xl font-semibold tracking-tight text-white">
-            Authenticate the SmartRCM workspace before building the rest of the platform.
+            Secure access for the teams managing claims, patient balances, and billing follow-up.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
-            This setup gives the project a working Supabase session layer, protected
-            routes, and the first dashboard entry point for the hackathon build.
+            Sign in to the staff workspace to review queues, post payments, and keep the revenue cycle moving without losing operational context.
           </p>
           <div className="mt-10 grid max-w-xl grid-cols-2 gap-4 text-sm">
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-              <p className="font-semibold text-white">SSR auth</p>
+              <p className="font-semibold text-white">Claims operations</p>
               <p className="mt-2 text-slate-300">
-                Cookies stay synced between server rendering and browser state.
+                Keep review, submission, denials, and payer follow-up inside one connected workflow.
               </p>
             </div>
             <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-              <p className="font-semibold text-white">Protected routes</p>
+              <p className="font-semibold text-white">Patient finance</p>
               <p className="mt-2 text-slate-300">
-                Future `/dashboard` modules can rely on authenticated sessions.
+                Move from statement issuance to payment plans and collections without breaking account history.
               </p>
             </div>
           </div>
         </section>
 
         <section className="flex flex-1 justify-center">
-          <AuthForm />
+          <AuthForm audience="staff" signInRedirectPath="/dashboard" />
         </section>
       </div>
     </main>

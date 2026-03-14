@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SmartRCM Pro",
-  description: "AI-powered revenue cycle management workspace for the SmartRCM hackathon build.",
+  title: "SmartRCM",
+  description: "Revenue cycle management workspace for staff operations and patient billing.",
 };
 
 export default function RootLayout({
