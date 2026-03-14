@@ -1,14 +1,16 @@
 import { ModulePage } from "@/components/module-page";
-import { dashboardMetrics, dashboardQueues } from "@/lib/app-shell";
+import { getDashboardData } from "@/lib/staff-data";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const { context, metrics, queues } = await getDashboardData();
+
   return (
     <ModulePage
       eyebrow="Command center"
-      title="Revenue cycle dashboard"
-      description="Track claim quality, denials, patient balances, and payment posting from one operating view. This dashboard is now the anchor shell for the rest of the SmartRCM build."
-      metrics={dashboardMetrics}
-      queues={dashboardQueues}
+      title={`${context.practiceName} revenue dashboard`}
+      description={`Live data is now flowing from Supabase for ${context.fullName}. Track claim quality, denials, balances, and operational backlog from one command center.`}
+      metrics={metrics}
+      queues={queues}
       primaryAction={{ href: "/claims", label: "Open claims queue" }}
     />
   );

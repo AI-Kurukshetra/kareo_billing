@@ -10,6 +10,7 @@ export function AuthForm() {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
   const [mode, setMode] = useState<AuthMode>("sign-in");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -49,6 +50,11 @@ export function AuthForm() {
       const { data, error } = await supabase.auth.signUp({
         email: trimmedEmail,
         password,
+        options: {
+          data: {
+            full_name: fullName.trim() || undefined,
+          },
+        },
       });
 
       if (error) {
@@ -84,6 +90,22 @@ export function AuthForm() {
       </div>
 
       <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
+        {mode === "sign-up" ? (
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">
+              Full name
+            </span>
+            <input
+              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none ring-0 transition focus:border-cyan-500"
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              placeholder="Billing manager"
+            />
+          </label>
+        ) : null}
+
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">
             Email
@@ -140,6 +162,7 @@ export function AuthForm() {
           type="button"
           onClick={() => {
             setMessage(null);
+            setFullName("");
             setMode(mode === "sign-in" ? "sign-up" : "sign-in");
           }}
         >

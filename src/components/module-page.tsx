@@ -11,6 +11,7 @@ type ModulePageProps = {
     href: string;
     label: string;
   };
+  children?: React.ReactNode;
 };
 
 export function ModulePage({
@@ -20,6 +21,7 @@ export function ModulePage({
   metrics,
   queues,
   primaryAction,
+  children,
 }: ModulePageProps) {
   return (
     <main className="space-y-6">
@@ -90,6 +92,8 @@ export function ModulePage({
           </ul>
         </article>
       </section>
+
+      {children ? children : null}
     </main>
   );
 }
